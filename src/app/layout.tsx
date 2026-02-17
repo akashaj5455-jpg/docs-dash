@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { AppLayout } from "@/components/layout/AppLayout";
+import { AuthProvider } from "@/context/AuthContext";
+import { AuthGuard } from "@/components/auth/AuthGuard";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,9 +28,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-dark-bg text-foreground selection:bg-brand-purple/30 selection:text-brand-purple`}
       >
-        {children}
+        <AuthProvider>
+          <AuthGuard>
+            <AppLayout>{children}</AppLayout>
+          </AuthGuard>
+        </AuthProvider>
       </body>
     </html>
   );
