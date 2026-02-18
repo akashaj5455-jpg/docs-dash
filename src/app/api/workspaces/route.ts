@@ -30,14 +30,14 @@ export async function POST(req: NextRequest) {
                 email: "demo@example.com",
                 role: "admin",
                 status: "active"
-            }).returning();
+            }).returning() as any;
             user = newUsers[0];
         }
 
         const newWorkspace = await db.insert(workspaces).values({
             title,
-            userId: user.id,
-        }).returning();
+            userId: user!.id,
+        }).returning() as any;
 
         return NextResponse.json(newWorkspace[0]);
     } catch (error: any) {
