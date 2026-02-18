@@ -14,24 +14,29 @@ export default function AIStudyNotes() {
         if (!url) return;
 
         setIsLoading(true);
-        // Simulate API call
-        setTimeout(() => {
-            setSummary(`## Study Notes: React Hooks Deep Dive
+        setSummary(null);
 
-### Key Concepts
-- **useState**: Manages local state in functional components.
-- **useEffect**: Handles side effects like data fetching and subscriptions.
-- **useContext**: Consumes context values without wrapping components.
+        try {
+            const res = await fetch("/api/summarize", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ url }),
+            });
 
-### Best Practices
-1. Call hooks at the top level.
-2. Don't call hooks inside loops or conditions.
-3. Use custom hooks to reuse stateful logic.
+            const data = await res.json();
 
-### Summary
-React hooks provide a powerful way to manage state and side effects in functional components, leading to cleaner and more reusable code.`);
+            if (!res.ok) {
+                throw new Error(data.error || "Failed to generate summary");
+            }
+
+            setSummary(data.summary);
+        } catch (error: any) {
+            console.error("Generation error:", error);
+            // Show error in the summary area or alert
+            setSummary(`## Error\n\n${error.message || "Something went wrong. Please check the URL and try again."}`);
+        } finally {
             setIsLoading(false);
-        }, 2000);
+        }
     };
 
     return (
@@ -96,13 +101,15 @@ React hooks provide a powerful way to manage state and side effects in functiona
                         <h2 className="text-xl font-bold text-white">Generated Notes</h2>
                     </div>
                     <div className="prose prose-invert max-w-none prose-headings:text-brand-cyan prose-a:text-brand-purple">
-                        {summary.split('\n').map((line, i) => (
-                            <p key={i} className="mb-2 text-gray-300">
-                                {line.startsWith('##') ? <h2 className="text-xl font-bold mt-4 mb-2 text-white">{line.replace('##', '')}</h2> :
-                                    line.startsWith('###') ? <h3 className="text-lg font-semibold mt-3 mb-1 text-white">{line.replace('###', '')}</h3> :
-                                        line}
-                            </p>
-                        ))}
+                        {summary.split('\n').map((line, i) => {
+                            if (line.startsWith('## ')) {
+                                return <h2 key={i} className="text-xl font-bold mt-4 mb-2 text-white">{line.replace('## ', '')}</h2>;
+                            } else if (line.startsWith('### ')) {
+                                return <h3 key={i} className="text-lg font-semibold mt-3 mb-1 text-white">{line.replace('### ', '')}</h3>;
+                            } else {
+                                return <p key={i} className="mb-2 text-gray-300">{line}</p>;
+                            }
+                        })}
                     </div>
                 </div>
             )}
